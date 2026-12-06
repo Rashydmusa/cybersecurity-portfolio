@@ -21,7 +21,7 @@ The investigation involved analyzing email headers, identifying email spoofing, 
 - File Signature Analysis
 
 ## Investigation Report
-For the complete investigation, methodology, and findings, see [investigation.md](investigation.md).
+For the complete investigation, methodology, and findings, see (https://github.com/Rashydmusa/cybersecurity-portfolio/blob/main/CTF-Writeups/The-Planets-Prestige/Investigation-Report.md).
 
 ## Disclaimer
 This project was completed as part of a simulated cybersecurity challenge on Blue Team Labs Online for educational purposes.
