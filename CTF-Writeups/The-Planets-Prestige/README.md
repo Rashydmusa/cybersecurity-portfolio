@@ -5,6 +5,13 @@ This repository contains my investigation of **The Planet's Prestige**, a Blue T
 
 The investigation involved analyzing email headers, identifying email spoofing, decoding Base64 content, examining a disguised attachment, and extracting clues about the suspected attacker.
 
+## Investigation Highlights
+- Identified email spoofing and suspicious email headers.
+- Analyzed a ZIP archive disguised as a PDF attachment.
+- Decoded Base64-encoded information using CyberChef.
+- Extracted hidden information from an XLSX file.
+- Identified the suspected attacker's name and location through metadata and content analysis.
+  
 ## Tools Used
 - Notepad++
 - CyberChef
