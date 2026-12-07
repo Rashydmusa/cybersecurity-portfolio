@@ -17,7 +17,8 @@
 ## 2. Lab Architecture & Network Topology
 All lab machines communicate over an isolated VirtualBox Internal Network (`AD-Project` — `192.168.10.0/24`) for the `rashyd` Active Directory domain, safely containing attack simulations away from the host network.
 
-![Lab Network Architecture](images/01-network-architecture.png)
+![Lab Network Architecture](<img width="640" height="621" alt="AD-Project-Page-1" src="https://github.com/user-attachments/assets/913b65df-a8a9-496e-bcd3-16f3cf8640bf" />
+)
 
 ### Virtual Machine Specifications
 
