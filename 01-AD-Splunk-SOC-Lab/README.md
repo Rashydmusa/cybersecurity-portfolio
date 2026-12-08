@@ -154,3 +154,20 @@ Install-AtomicRedTeam -getAtomics -Force
 *(Add your specific Atomic Red Team test runs—such as `Invoke-AtomicTest T1059.001` or `T1003.001`—and their matching Sysmon/Splunk queries right below once executed!)*
 <img width="482" height="369" alt="Screenshot 2026-12-08 102745" src="https://github.com/user-attachments/assets/43673515-90f5-4253-86ae-4f5391074c68" />
 
+## 1. Adversary Simulation
+Executed Atomic Red Team tests for **T1136.001** via an elevated PowerShell session:
+
+```powershell
+Invoke-AtomicTest T1136.001
+```
+
+### Simulation Results
+
+| Test ID | Description | Outcome | Notes |
+| :--- | :--- | :--- | :--- |
+| **T1136.001-4** | Create a new user in Command Prompt | Failed (`Exit code: 2`) | Password did not meet local complexity/length policy. |
+| **T1136.001-5** | Create a new user in PowerShell | Success (`Exit code: 0`) | Created local user `T1136.001_PowerShell`. |
+| **T1136.001-8** | Create a new Windows admin user | Success (`Exit code: 0`) | Created local administrator account. |
+| **T1136.001-9** | Create a new Windows admin user via .NET | Success (`Exit code: 0`) | Created `NewLocalUser`, added to `Administrators`, and deleted user. |
+
+---
