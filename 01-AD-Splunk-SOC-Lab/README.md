@@ -154,45 +154,57 @@ Install-AtomicRedTeam -getAtomics -Force
 *(Add your specific Atomic Red Team test runs—such as `Invoke-AtomicTest T1059.001` or `T1003.001`—and their matching Sysmon/Splunk queries right below once executed!)*
 <img width="482" height="369" alt="Screenshot 2026-12-08 102745" src="https://github.com/user-attachments/assets/43673515-90f5-4253-86ae-4f5391074c68" />
 
-## 1. Simulation Execution (Atomic Red Team)
-* **Technique:** MITRE ATT&CK `T1136.001` (Create Account: Local Account)
-* **Command:** `Invoke-AtomicTest T1136.001`
-* **Target Host:** `target-PC` (`target-PC.rashyd.local`)
-* **Test Outcomes:**
-  * **Test 4 (CMD):** Failed (`Exit code: 2`) — Password did not meet local complexity/length policy.
-  * **Test 5 (PowerShell):** Succeeded (`Exit code: 0`) — Created user `T1136.001_PowerShell`.
-  * **Test 8 (Admin User):** Succeeded (`Exit code: 0`) — Created local admin account.
-  * **Test 9 (.NET):** Succeeded (`Exit code: 0`) — Created `NewLocalUser`, added to `Administrators` group, and deleted the user.
+### 2. Local Account Creation Simulation (T1136.001)
+To validate whether the endpoint telemetry pipeline could detect adversary persistence via local account creation, I executed the **T1136.001 (Create Account: Local Account)** test suite on `target-PC` (`target-PC.rashyd.local`) from an elevated PowerShell session:
 
-![Atomic Red Team Execution](YOUR_IMAGE_PATH_1.png)
-
----
-
-## 2. Telemetry & Detection Findings (Splunk)
-* **False Positives / Noise (`index="endpoint" powershell`):**
-  * Triggers **Sysmon Event ID 7 (Image Loaded)** from the Splunk Universal Forwarder (`splunk-powershell.exe` loading `dbgcore.dll` and `dbghelp.dll`), falsely tagging as `technique_id=T1003`. Must be excluded in detection rules.
-
-![Splunk False Positive Noise](YOUR_IMAGE_PATH_2.png)
-
-* **True Positive Telemetry (`index="endpoint" NewLocalUser`):**
-  * **Sysmon (`Microsoft-Windows-Sysmon/Operational`):** `lsass.exe` modified/deleted registry key `HKLM\SAM\SAM\Domains\Account\Users\Names\NewLocalUser` (`EventType: DeleteKey`, tagged `T1003.002`).
-  * **Windows Security (`WinEventLog:Security`):** Logged user creation (**EventCode 4720**), local admin group addition (**EventCode 4732**), and account deletion (**EventCode 4726**) for `NewLocalUser`.
-
-![Splunk Account Creation Telemetry](YOUR_IMAGE_PATH_3.png)
-
----
-
-## 3. Splunk Detection Queries (SPL)
-
-### Windows Security (Account Lifecycle)
-```spl
-index="endpoint" source="WinEventLog:Security" (EventCode=4720 OR EventCode=4732 OR EventCode=4726)
-| stats count values(EventCode) as EventCodes by host, Account_Name, Account_Domain
+```powershell
+Invoke-AtomicTest T1136.001
 ```
 
-### Sysmon (SAM Registry Modification w/ Noise Exclusion)
+* **Test 4 (Command Prompt):** Failed (`Exit code: 2`) because the default test password did not meet the local Windows password complexity and length policy.
+* **Test 5 (PowerShell):** Succeeded (`Exit code: 0`), creating the local user `T1136.001_PowerShell`.
+* **Test 8 (Windows Admin User):** Succeeded (`Exit code: 0`), creating a new local administrator account.
+* **Test 9 (.NET Method):** Succeeded (`Exit code: 0`), creating `NewLocalUser`, adding it to the `Administrators` group, and immediately deleting the account as part of its cleanup phase.
+
+*(Attach Screenshot 1: PowerShell `Invoke-AtomicTest T1136.001` output here)*
+
+---
+
+### 3. Telemetry Analysis & Noise Filtering in Splunk
+Next, I queried the `endpoint` index in Splunk Enterprise to verify log ingestion across **Sysmon** (`XmlWinEventLog:Microsoft-Windows-Sysmon/Operational`) and **Windows Security Event Logs** (`WinEventLog:Security`).
+
+#### False Positive Identification (`powershell` Query)
+Running a broad search (`index="endpoint" powershell`) returned 265 events, highlighting a significant source of false-positive noise from the Splunk Universal Forwarder itself:
+* **Sysmon Event ID 7 (Image Loaded):** `splunk-powershell.exe` routinely loads `dbgcore.dll` and `dbghelp.dll`, which mapped to `technique_id=T1003` (`OS Credential Dumping`). Any production detection rule targeting PowerShell activity must exclude `splunk-powershell.exe` to prevent alert fatigue.
+
+*(Attach Screenshot 2: Splunk `index="endpoint" powershell` noise results here)*
+
+#### True Positive Validation (`NewLocalUser` Query)
+Narrowing the search to `index="endpoint" NewLocalUser` confirmed high-fidelity visibility across both log sources (28 events):
+* **Windows Security (`WinEventLog:Security`):** Captured the full account lifecycle—account creation (**EventCode 4720**), addition to the local `Administrators` group (**EventCode 4732**), and account deletion (**EventCode 4726**).
+* **Sysmon (`Microsoft-Windows-Sysmon/Operational`):** Captured `lsass.exe` modifying and deleting the SAM registry key `HKLM\SAM\SAM\Domains\Account\Users\Names\NewLocalUser` (`EventType: DeleteKey`, mapped to `technique_id=T1003.002`).
+
+*(Attach Screenshot 3: Splunk `index="endpoint" NewLocalUser` telemetry results here)*
+
+---
+
+### 4. Detection Engineering (SPL Queries)
+Based on the validated telemetry, I built two Splunk detection queries to alert on local account creation and privilege escalation while filtering out forwarder noise:
+
+#### Query 1: Windows Security Account Lifecycle
+```spl
+index="endpoint" source="WinEventLog:Security" (EventCode=4720 OR EventCode=4732 OR EventCode=4726)
+| stats count min(_time) as first_seen max(_time) as last_seen values(EventCode) as EventCodes by host, Account_Name, Account_Domain
+| convert ctime(first_seen) ctime(last_seen)
+| table first_seen, last_seen, host, Account_Domain, Account_Name, EventCodes
+```
+
+#### Query 2: Sysmon SAM Registry Account Modification
 ```spl
 index="endpoint" source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" TargetObject="*\\SAM\\SAM\\Domains\\Account\\Users\\Names\\*"
 | where NOT match(Image, "(?i)splunk-powershell\.exe")
+| table _time, host, User, Image, EventType, TargetObject
+```
+.exe")
 | table _time, host, User, Image, EventType, TargetObject
 ```
