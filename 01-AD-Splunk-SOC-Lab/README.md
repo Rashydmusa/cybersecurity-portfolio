@@ -154,37 +154,45 @@ Install-AtomicRedTeam -getAtomics -Force
 *(Add your specific Atomic Red Team test runs—such as `Invoke-AtomicTest T1059.001` or `T1003.001`—and their matching Sysmon/Splunk queries right below once executed!)*
 <img width="482" height="369" alt="Screenshot 2026-12-08 102745" src="https://github.com/user-attachments/assets/43673515-90f5-4253-86ae-4f5391074c68" />
 
-## 1. Adversary Simulation
-Executed Atomic Red Team tests for **T1136.001** via an elevated PowerShell session:
+## 1. Simulation Execution (Atomic Red Team)
+* **Technique:** MITRE ATT&CK `T1136.001` (Create Account: Local Account)
+* **Command:** `Invoke-AtomicTest T1136.001`
+* **Target Host:** `target-PC` (`target-PC.rashyd.local`)
+* **Test Outcomes:**
+  * **Test 4 (CMD):** Failed (`Exit code: 2`) — Password did not meet local complexity/length policy.
+  * **Test 5 (PowerShell):** Succeeded (`Exit code: 0`) — Created user `T1136.001_PowerShell`.
+  * **Test 8 (Admin User):** Succeeded (`Exit code: 0`) — Created local admin account.
+  * **Test 9 (.NET):** Succeeded (`Exit code: 0`) — Created `NewLocalUser`, added to `Administrators` group, and deleted the user.
 
-```powershell
-Invoke-AtomicTest T1136.001
+![Atomic Red Team Execution](YOUR_IMAGE_PATH_1.png)
+
+---
+
+## 2. Telemetry & Detection Findings (Splunk)
+* **False Positives / Noise (`index="endpoint" powershell`):**
+  * Triggers **Sysmon Event ID 7 (Image Loaded)** from the Splunk Universal Forwarder (`splunk-powershell.exe` loading `dbgcore.dll` and `dbghelp.dll`), falsely tagging as `technique_id=T1003`. Must be excluded in detection rules.
+
+![Splunk False Positive Noise](YOUR_IMAGE_PATH_2.png)
+
+* **True Positive Telemetry (`index="endpoint" NewLocalUser`):**
+  * **Sysmon (`Microsoft-Windows-Sysmon/Operational`):** `lsass.exe` modified/deleted registry key `HKLM\SAM\SAM\Domains\Account\Users\Names\NewLocalUser` (`EventType: DeleteKey`, tagged `T1003.002`).
+  * **Windows Security (`WinEventLog:Security`):** Logged user creation (**EventCode 4720**), local admin group addition (**EventCode 4732**), and account deletion (**EventCode 4726**) for `NewLocalUser`.
+
+![Splunk Account Creation Telemetry](YOUR_IMAGE_PATH_3.png)
+
+---
+
+## 3. Splunk Detection Queries (SPL)
+
+### Windows Security (Account Lifecycle)
+```spl
+index="endpoint" source="WinEventLog:Security" (EventCode=4720 OR EventCode=4732 OR EventCode=4726)
+| stats count values(EventCode) as EventCodes by host, Account_Name, Account_Domain
 ```
 
-### Simulation Results
-
-| Test ID | Description | Outcome | Notes |
-| :--- | :--- | :--- | :--- |
-| **T1136.001-4** | Create a new user in Command Prompt | Failed (`Exit code: 2`) | Password did not meet local complexity/length policy. |
-| **T1136.001-5** | Create a new user in PowerShell | Success (`Exit code: 0`) | Created local user `T1136.001_PowerShell`. |
-| **T1136.001-8** | Create a new Windows admin user | Success (`Exit code: 0`) | Created local administrator account. |
-| **T1136.001-9** | Create a new Windows admin user via .NET | Success (`Exit code: 0`) | Created `NewLocalUser`, added to `Administrators`, and deleted user. |
-
----
-## 2. Telemetry Analysis
-
-### Sysmon Telemetry (`Microsoft-Windows-Sysmon/Operational`)
-* **Sysmon Event ID 12 / 13 / 14 (Registry Object Added/Deleted/Modified):**
-  * **Process:** `C:\Windows\system32\lsass.exe`
-  * **TargetObject:** `HKLM\SAM\SAM\Domains\Account\Users\Names\NewLocalUser`
-  * **EventType:** `DeleteKey` (captured during the cleanup phase of Test 9)
-  * **Mapped Rule:** `technique_id=T1003.002, technique_name=Security Account Manager`
-* **False Positive & Noise Analysis:**
-  * Broadly querying `index="endpoint" powershell` captures Sysmon **Event ID 7 (Image Loaded)** from the Splunk Universal Forwarder (`splunk-powershell.exe` loading `dbgcore.dll` and `dbghelp.dll`), which triggers `technique_id=T1003`. Detection rules must exclude `splunk-powershell.exe` to avoid alert fatigue.
-
-### Windows Security Telemetry (`WinEventLog:Security`)
-* **EventCode 4720:** A user account was created (`Account Name: NewLocalUser`, `Account Domain: TARGET-PC`).
-* **EventCode 4732:** A member was added to a security-enabled local group (`Administrators`).
-* **EventCode 4726:** A user account was deleted (`NewLocalUser`).
-
----
+### Sysmon (SAM Registry Modification w/ Noise Exclusion)
+```spl
+index="endpoint" source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" TargetObject="*\\SAM\\SAM\\Domains\\Account\\Users\\Names\\*"
+| where NOT match(Image, "(?i)splunk-powershell\.exe")
+| table _time, host, User, Image, EventType, TargetObject
+```
