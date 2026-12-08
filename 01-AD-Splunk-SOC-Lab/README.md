@@ -152,4 +152,5 @@ Install-AtomicRedTeam -getAtomics -Force
 ```
 
 *(Add your specific Atomic Red Team test runs—such as `Invoke-AtomicTest T1059.001` or `T1003.001`—and their matching Sysmon/Splunk queries right below once executed!)*
+<img width="482" height="369" alt="Screenshot 2026-12-08 102745" src="https://github.com/user-attachments/assets/43673515-90f5-4253-86ae-4f5391074c68" />
 
