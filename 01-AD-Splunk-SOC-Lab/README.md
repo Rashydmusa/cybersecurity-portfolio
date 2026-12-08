@@ -171,3 +171,20 @@ Invoke-AtomicTest T1136.001
 | **T1136.001-9** | Create a new Windows admin user via .NET | Success (`Exit code: 0`) | Created `NewLocalUser`, added to `Administrators`, and deleted user. |
 
 ---
+## 2. Telemetry Analysis
+
+### Sysmon Telemetry (`Microsoft-Windows-Sysmon/Operational`)
+* **Sysmon Event ID 12 / 13 / 14 (Registry Object Added/Deleted/Modified):**
+  * **Process:** `C:\Windows\system32\lsass.exe`
+  * **TargetObject:** `HKLM\SAM\SAM\Domains\Account\Users\Names\NewLocalUser`
+  * **EventType:** `DeleteKey` (captured during the cleanup phase of Test 9)
+  * **Mapped Rule:** `technique_id=T1003.002, technique_name=Security Account Manager`
+* **False Positive & Noise Analysis:**
+  * Broadly querying `index="endpoint" powershell` captures Sysmon **Event ID 7 (Image Loaded)** from the Splunk Universal Forwarder (`splunk-powershell.exe` loading `dbgcore.dll` and `dbghelp.dll`), which triggers `technique_id=T1003`. Detection rules must exclude `splunk-powershell.exe` to avoid alert fatigue.
+
+### Windows Security Telemetry (`WinEventLog:Security`)
+* **EventCode 4720:** A user account was created (`Account Name: NewLocalUser`, `Account Domain: TARGET-PC`).
+* **EventCode 4732:** A member was added to a security-enabled local group (`Administrators`).
+* **EventCode 4726:** A user account was deleted (`NewLocalUser`).
+
+---
