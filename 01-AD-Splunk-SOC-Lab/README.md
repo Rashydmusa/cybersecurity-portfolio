@@ -83,10 +83,6 @@ index = sysmon
 renderXml = true
 ```
 
-*Verification:* Confirmed active log ingestion in Splunk Web by querying `index=wineventlog OR index=sysmon | stats count by host, index` to verify both Windows hosts were actively reporting telemetry.
-
-![Splunk Telemetry Verification](images/02-splunk-ingestion.png)
-
 ## 4. Attack Simulations & Detection Engineering
 
 ### Scenario 1: RDP Brute-Force Attack (MITRE ATT&CK T1110.001)
