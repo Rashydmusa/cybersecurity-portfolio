@@ -166,7 +166,8 @@ Invoke-AtomicTest T1136.001
 * **Test 8 (Windows Admin User):** Succeeded (`Exit code: 0`), creating a new local administrator account.
 * **Test 9 (.NET Method):** Succeeded (`Exit code: 0`), creating `NewLocalUser`, adding it to the `Administrators` group, and immediately deleting the account as part of its cleanup phase.
 
-*(Attach Screenshot 1: PowerShell `Invoke-AtomicTest T1136.001` output here)*
+*<img width="510" height="359" alt="Screenshot 2026-12-08 112129" src="https://github.com/user-attachments/assets/f29434b1-260a-4180-8cae-b4931630cf1c" />*
+
 
 ---
 
@@ -177,34 +178,15 @@ Next, I queried the `endpoint` index in Splunk Enterprise to verify log ingestio
 Running a broad search (`index="endpoint" powershell`) returned 265 events, highlighting a significant source of false-positive noise from the Splunk Universal Forwarder itself:
 * **Sysmon Event ID 7 (Image Loaded):** `splunk-powershell.exe` routinely loads `dbgcore.dll` and `dbghelp.dll`, which mapped to `technique_id=T1003` (`OS Credential Dumping`). Any production detection rule targeting PowerShell activity must exclude `splunk-powershell.exe` to prevent alert fatigue.
 
-*(Attach Screenshot 2: Splunk `index="endpoint" powershell` noise results here)*
+<img width="958" height="494" alt="Screenshot 2026-12-08 114001" src="https://github.com/user-attachments/assets/48412f1f-6adc-49a7-a399-6baf7cbc44db" />
+
 
 #### True Positive Validation (`NewLocalUser` Query)
 Narrowing the search to `index="endpoint" NewLocalUser` confirmed high-fidelity visibility across both log sources (28 events):
 * **Windows Security (`WinEventLog:Security`):** Captured the full account lifecycle—account creation (**EventCode 4720**), addition to the local `Administrators` group (**EventCode 4732**), and account deletion (**EventCode 4726**).
 * **Sysmon (`Microsoft-Windows-Sysmon/Operational`):** Captured `lsass.exe` modifying and deleting the SAM registry key `HKLM\SAM\SAM\Domains\Account\Users\Names\NewLocalUser` (`EventType: DeleteKey`, mapped to `technique_id=T1003.002`).
 
-*(Attach Screenshot 3: Splunk `index="endpoint" NewLocalUser` telemetry results here)*
+<img width="959" height="498" alt="Screenshot 2026-12-08 112205" src="https://github.com/user-attachments/assets/5b440a56-1921-46c9-b86b-28f7412585ba" />
 
 ---
 
-### 4. Detection Engineering (SPL Queries)
-Based on the validated telemetry, I built two Splunk detection queries to alert on local account creation and privilege escalation while filtering out forwarder noise:
-
-#### Query 1: Windows Security Account Lifecycle
-```spl
-index="endpoint" source="WinEventLog:Security" (EventCode=4720 OR EventCode=4732 OR EventCode=4726)
-| stats count min(_time) as first_seen max(_time) as last_seen values(EventCode) as EventCodes by host, Account_Name, Account_Domain
-| convert ctime(first_seen) ctime(last_seen)
-| table first_seen, last_seen, host, Account_Domain, Account_Name, EventCodes
-```
-
-#### Query 2: Sysmon SAM Registry Account Modification
-```spl
-index="endpoint" source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" TargetObject="*\\SAM\\SAM\\Domains\\Account\\Users\\Names\\*"
-| where NOT match(Image, "(?i)splunk-powershell\.exe")
-| table _time, host, User, Image, EventType, TargetObject
-```
-.exe")
-| table _time, host, User, Image, EventType, TargetObject
-```
