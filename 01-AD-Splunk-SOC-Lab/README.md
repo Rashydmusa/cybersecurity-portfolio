@@ -8,7 +8,7 @@
   - [Scenario 1: Brute Force / Password Spraying (MITRE T1110)](#scenario-1-brute-force--password-spraying-mitre-t1110)
   - [Scenario 2: Unauthorized Local Admin Creation (MITRE T1136.001)](#scenario-2-unauthorized-local-admin-creation-mitre-t1136001)
   - [Scenario 3: Kerberoasting Attack (MITRE T1558.003)](#scenario-3-kerberoasting-attack-mitre-t1558003)
-  - [Scenario 2: Adversary Emulation with Atomic Red Team (Target Endpoint)]
+  - [Scenario 2: Adversary Emulation with Atomic Red Team (Target Endpoint)](#Scenario-2-Adversary-Emulation-with-Atomic-Red-Team-(Target-Endpoint))
 - [5. Custom Splunk SOC Dashboard](#5-custom-splunk-soc-dashboard)
 - [6. Troubleshooting & Lessons Learned](#6-troubleshooting--lessons-learned)
 - [7. Future Improvements](#7-future-improvements)
