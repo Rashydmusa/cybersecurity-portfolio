@@ -127,11 +127,7 @@ Querying Splunk immediately surfaced the authentication spike across the Windows
 This SPL query detects rapid failed authentication attempts followed by a successful logon from the same source host (indicative of a successful brute-force compromise):
 
 ```spl
-index=wineventlog (EventCode=4625 OR EventCode=4624)
-| eval Status=if(EventCode=4625, "Failed Logon", "Successful Logon")
-| stats count(eval(EventCode=4625)) as Failed_Attempts, count(eval(EventCode=4624)) as Successful_Logons, values(WorkstationName) as Source_Workstation, values(IpAddress) as Source_IP by host, TargetUserName
-| where Failed_Attempts >= 5
-| sort - Failed_Attempts
+index="endpoint" tsmith EventCode=4625
 ```
 
 <img width="959" height="498" alt="RDP-Brute-Force-Detection" src="https://github.com/user-attachments/assets/7931abd2-e2a7-4deb-b8ee-d1df76ce5467" />
