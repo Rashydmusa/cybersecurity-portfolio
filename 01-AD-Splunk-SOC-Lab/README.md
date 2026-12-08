@@ -6,7 +6,6 @@
 - [3. Environment Setup & Telemetry](#3-environment-setup--telemetry)
 - [4. Attack Simulations & Detection Engineering](#4-attack-simulations--detection-engineering)
   - [Scenario 1: RDP Brute-Force Attack (MITRE ATT&CK T1110.001)](#scenario-1-RDP-Brute-Force-Attack-(MITRE-ATT&CK-T1110.001))
-  - [Scenario 2: Unauthorized Local Admin Creation (MITRE T1136.001)](#scenario-2-unauthorized-local-admin-creation-mitre-t1136001)
   - [Scenario 2: Adversary Emulation with Atomic Red Team (Target Endpoint)](#Scenario-2-Adversary-Emulation-with-Atomic-Red-Team-(Target-Endpoint))
 - [5. Custom Splunk SOC Dashboard](#5-custom-splunk-soc-dashboard)
 - [6. Troubleshooting & Lessons Learned](#6-troubleshooting--lessons-learned)
