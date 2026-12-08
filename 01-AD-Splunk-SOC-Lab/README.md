@@ -136,6 +136,7 @@ index=wineventlog (EventCode=4625 OR EventCode=4624)
 ```
 
 <img width="959" height="498" alt="RDP-Brute-Force-Detection" src="https://github.com/user-attachments/assets/7931abd2-e2a7-4deb-b8ee-d1df76ce5467" />
+<img width="959" height="499" alt="RDP-Brute-Force-Detection2" src="https://github.com/user-attachments/assets/47b0f215-559c-4482-8664-8af73df7264a" />
 
 
 ---
