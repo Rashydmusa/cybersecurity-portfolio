@@ -135,7 +135,7 @@ index=wineventlog (EventCode=4625 OR EventCode=4624)
 | sort - Failed_Attempts
 ```
 
-![RDP Brute Force Detection in Splunk](images/03-rdp-bruteforce-detection.png) <img width="959" height="498" alt="RDP-Brute-Force-Detection" src="https://github.com/user-attachments/assets/7931abd2-e2a7-4deb-b8ee-d1df76ce5467" />
+<img width="959" height="498" alt="RDP-Brute-Force-Detection" src="https://github.com/user-attachments/assets/7931abd2-e2a7-4deb-b8ee-d1df76ce5467" />
 
 
 ---
