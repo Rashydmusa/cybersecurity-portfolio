@@ -112,8 +112,10 @@ head -n 20 rockyou.txt > passwords.txt
 With **Remote Desktop (RDP)** enabled on the Windows 10 target machine, I executed a targeted RDP brute-force attack using `crowbar`:
 
 ```bash
-crowbar -b rdp -s <TARGET-IP>/32 -u <TARGET-USERNAME> -C passwords.txt
+crowbar -b rdp -u <tsmith> -C passwords.txt
 ```
+<img width="641" height="336" alt="Screenshot 2026-12-08 101012" src="https://github.com/user-attachments/assets/692e55c2-2cef-44d2-bfab-5e5a975433e8" />
+
 
 #### 2. Splunk Telemetry & Investigation
 Querying Splunk immediately surfaced the authentication spike across the Windows Security logs:
