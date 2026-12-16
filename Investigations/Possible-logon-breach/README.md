@@ -29,7 +29,7 @@
 * **Source:** VirusTotal Reputation Lookup
 * **Assessment:** Flagged as malicious infrastructure associated with automated brute-force and scanning campaigns.
 
----<img width="951" height="427" alt="IP-lookup" src="https://github.com/user-attachments/assets/71fa2767-2094-44f0-a4b6-a71daa28e2e2" />
+<img width="951" height="427" alt="IP-lookup" src="https://github.com/user-attachments/assets/71fa2767-2094-44f0-a4b6-a71daa28e2e2" />
 ---
 ## 🔍 Investigation Summary
 
@@ -38,6 +38,7 @@ On **December 13, 2026**, Microsoft Defender XDR triggered high-severity alerts 
 Device timeline and Advanced Hunting (KQL) analysis revealed that external management ports (**RDP `3389`** and **SMB `445`**) on `mts-dc` were exposed directly to the public internet, attracting automated reconnaissance and brute-force attempts. At **`03:20:50 UTC`**, threat actor IP **`94.26.88.52`** successfully guessed credentials and authenticated over the network using both the built-in **`mts\guest`** account and the privileged **`mts\administrator`** account. 
 
 Investigation of subsequent device activity confirmed that only standard Windows session initialization processes (`smss.exe`, `csrss.exe`, `winlogon.exe`) executed following the login, indicating the attacker did not deploy post-exploitation payloads, move laterally, or establish persistence.
+
 <img width="946" height="366" alt="image" src="https://github.com/user-attachments/assets/60cfc3ab-ada9-4ad8-ae92-614f0016848f" />
 
 ---
@@ -94,6 +95,7 @@ union DeviceNetworkEvents, DeviceLogonEvents
 | project Timestamp, DeviceName, ActionType, AccountName, LogonType, RemotePort, LocalPort
 | sort by Timestamp asc
 ```
+
 <img width="914" height="314" alt="image" src="https://github.com/user-attachments/assets/d265b6fa-b314-4a6f-b8a5-2381d497abbf" />
 
 
@@ -105,6 +107,7 @@ DeviceProcessEvents
 | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName
 | sort by Timestamp asc
 ```
+
 <img width="910" height="296" alt="image" src="https://github.com/user-attachments/assets/38c470a7-da7a-44c8-85a2-766624b31d6a" />
 ---
 
@@ -117,6 +120,7 @@ DeviceNetworkEvents
 | summarize ConnectionCount = count(), SampleIPs = make_set(RemoteIP, 5) by LocalPort, InitiatingProcessFileName
 | sort by ConnectionCount desc
 ```
+
 <img width="958" height="229" alt="Screenshot 2026-12-17 001230" src="https://github.com/user-attachments/assets/50bc964f-392b-4ee4-8a4f-8195886a3496" />
 
 ---
