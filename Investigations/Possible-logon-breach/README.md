@@ -1,6 +1,6 @@
 # 🛡️ Incident Response Report: Possible Logon Breach (`mts-dc`)
 
-![Severity: High](https://shields.io)
+![Severity: High](https://img.shields.io/badge/Severity-High-red)
 ![Classification: True Positive](https://shields.io)
 ![Platform: Microsoft Defender XDR](https://shields.io)
 ![MITRE ATT&CK: T1110](https://shields.io)
