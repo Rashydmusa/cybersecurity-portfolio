@@ -85,3 +85,21 @@ union DeviceNetworkEvents, DeviceLogonEvents
 | where RemoteIP == "94.26.88.52"
 | project Timestamp, DeviceName, ActionType, AccountName, LogonType, RemotePort, LocalPort
 | sort by Timestamp asc
+
+
+### 2. Verify Post-Exploitation Process Executiony
+```kusto
+DeviceProcessEvents
+| where Timestamp between (datetime(2026-12-13 03:20:00) .. datetime(2026-12-13 05:00:00))
+| where AccountName in ("administrator", "guest")
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, InitiatingProcessFileName
+| sort by Timestamp asc
+
+### 3. Audit Publicly Exposed Ports
+```kusto
+DeviceNetworkEvents
+| where DeviceName has "mts-dc"
+| where ActionType == "InboundConnectionAccepted"
+| where not(ipv4_is_private(RemoteIP))
+| summarize ConnectionCount = count(), SampleIPs = make_set(RemoteIP, 5) by LocalPort, InitiatingProcessFileName
+| sort by ConnectionCount desc
