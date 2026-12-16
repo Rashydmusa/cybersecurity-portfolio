@@ -87,7 +87,7 @@ union DeviceNetworkEvents, DeviceLogonEvents
 | sort by Timestamp asc
 
 
-### 2. Verify Post-Exploitation Process Executiony
+## 2. Verify Post-Exploitation Process Executiony
 ```kusto
 DeviceProcessEvents
 | where Timestamp between (datetime(2026-12-13 03:20:00) .. datetime(2026-12-13 05:00:00))
