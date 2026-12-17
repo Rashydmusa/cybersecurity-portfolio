@@ -19,7 +19,9 @@ CoCanDa, a planet known as 'The Heaven of the Universe' has been having a bad ye
 
 **Investigation summary**
 
-The Army Major on earth, received an email from a sender named Bill. This email is related to the whereabout of the President daughter and the missing people. During investigation of the email,  it was discovered that the email sender address was spoofed because the email was sent using a third-party email service, the reply-to was to a different sender and the SPF result returned fail. The attachment disguised as PDF was found to be a zip file containing three files and clues for finding the location of the attacker. The location of the attacker was discovered to be  The Martian Colony, Beside Interplanetary Spaceport while the name of the attacker was identified as Pestero Negeja after checking the metadata of the attachment.     
+The reply-to address differs from the senders address and a third-party email service emei with an IP 93.99.104.210 was used which could be an indicator of a spoofed email. 
+The SPF result returned fail, which means it is not an authorised sender for the domain microapple.com. This does not immediately mean a malicious sender because even legitimate senders can have SPF failures due to configuration issues.
+Examining the message in the email gave clues to reconsider the pdf attachment might not be what it seems after converting the base64 to Hex of the attachment. Further checks of the attachment with hex editor revealed it was a zip file. The file extension of the attachment was changed from pdf to zip and three files were found after unzipping. The three files were JPEG, PDF, and XLSX files. The XLSX file contained a base64-encoded content which was decoded and gave the location of the attacker. The name of the attacker was discovered after checking the metadata of the attachment   
 
 
 **Who**
