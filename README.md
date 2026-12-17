@@ -11,7 +11,7 @@ Welcome to my hands-on cybersecurity lab and detection engineering portfolio. He
 | **03** | **[Blue Team CTF Writeups](./03-CTF-Writeups)** | Incident response, Windows event log triage, endpoint forensics |
 
 ## Core Skills Demonstrated
-* **SIEM & Log Management:** Splunk Enterprise, Universal Forwarder, SPL (Search Processing Language), Custom Dashboards
+* **SIEM & Log Management:** Splunk Enterprise, Universal Forwarder, SPL (Search Processing Language), Custom Dashboards, KQL (Kusto Query Language), Microsoft Defender XDR
 * **Windows & Endpoint Telemetry:** Active Directory (AD DS, DNS, GPO), Sysmon, Windows Security Event Logs
 * **Adversary Emulation & Frameworks:** Atomic Red Team, Kali Linux, MITRE ATT&CK Mapping
 
