@@ -21,7 +21,8 @@ CoCanDa, a planet known as 'The Heaven of the Universe' has been having a bad ye
 
 The reply-to address differs from the senders address and a third-party email service emei with an IP 93.99.104.210 was used which could be an indicator of a spoofed email. 
 The SPF result returned fail, which means it is not an authorised sender for the domain microapple.com. This does not immediately mean a malicious sender because even legitimate senders can have SPF failures due to configuration issues.
-Examining the message in the email gave clues to reconsider the pdf attachment might not be what it seems after converting the base64 to Hex of the attachment. Further checks of the attachment with hex editor revealed it was a zip file. The file extension of the attachment was changed from pdf to zip and three files were found after unzipping. The three files were JPEG, PDF, and XLSX files. The XLSX file contained a base64-encoded content which was decoded and gave the location of the attacker. The name of the attacker was discovered after checking the metadata of the attachment   
+Examining the message in the email gave clues to reconsider the pdf attachment might not be what it seems after converting the base64 to Hex of the attachment. 
+Further checks of the attachment with hex editor revealed it was a zip file. The file extension of the attachment was changed from pdf to zip and three files were found after unzipping. The three files were JPEG, PDF, and XLSX files. The XLSX file contained a base64-encoded content which was decoded and gave the location of the attacker. The name of the attacker was discovered after checking the metadata of the attachment   
 
 
 **Who**
