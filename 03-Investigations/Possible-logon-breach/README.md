@@ -30,7 +30,9 @@
 * **Assessment:** Flagged as malicious infrastructure associated with automated brute-force and scanning campaigns.
 
 <img width="951" height="427" alt="IP-lookup" src="https://github.com/user-attachments/assets/71fa2767-2094-44f0-a4b6-a71daa28e2e2" />
+
 ---
+
 ## 🔍 Investigation Summary
 
 On **December 13, 2026**, Microsoft Defender XDR triggered high-severity alerts (*Possible brute force activity* and *Possible logon breach*) on Domain Controller **`mts-dc.mts.local`**. 
