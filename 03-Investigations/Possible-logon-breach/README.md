@@ -15,7 +15,7 @@
 * **Affected Device:** `mts-dc.mts.local` (Windows Server 2022 Domain Controller)
   * **Private IP:** `192.168.10.8`
   * **Public IP:** `20.97.179.236`
-* **Compromised Accounts:** `mts\administrator`, `mts\guest`
+* **Compromised Account:** `mts\administrator`
 * **Primary Attacker IP:** `94.26.88.52`
 * **Secondary Scanning IP:** `92.118.57.209`
 * **Key Alert Timestamps (UTC):**
@@ -33,7 +33,6 @@
 
 ---
 
-## 🔍 Investigation Summary
 
 ## 🔍 Investigation Summary
 
