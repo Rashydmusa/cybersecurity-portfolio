@@ -35,11 +35,14 @@
 
 ## 🔍 Investigation Summary
 
-On **December 13, 2026**, Microsoft Defender XDR triggered high-severity alerts (*Possible brute force activity* and *Possible logon breach*) on Domain Controller **`mts-dc.mts.local`**. 
+## 🔍 Investigation Summary
 
-Device timeline and Advanced Hunting (KQL) analysis revealed that external management ports (**RDP `3389`** and **SMB `445`**) on `mts-dc` were exposed directly to the public internet, attracting automated reconnaissance and brute-force attempts. At **`03:20:50 UTC`**, threat actor IP **`94.26.88.52`** successfully guessed credentials and authenticated over the network using both the built-in **`mts\guest`** account and the privileged **`mts\administrator`** account. 
+On **December 13, 2026**, Microsoft Defender XDR triggered high-severity alerts (*Possible brute force activity* and *Possible logon breach*) on Domain Controller **`mts-dc.mts.local`**.
+
+Device timeline and Advanced Hunting (KQL) analysis revealed that management ports (**RDP `3389`** and **SMB `445`**) on `mts-dc` were exposed directly to the public internet, attracting automated reconnaissance and brute-force attempts from multiple external IPs. At **`03:20:50 UTC`**, threat actor IP **`94.26.88.52`** successfully guessed credentials and authenticated over the network (`LogonType: Network`) using the privileged **`mts\administrator`** account. *(Note: A network logon for the built-in **`mts\guest`** account also occurred within the same second, though `DeviceLogonEvents` recorded a blank `RemoteIP` field, indicating an internal/local session event rather than a confirmed direct connection from `94.26.88.52`.)*
 
 Investigation of subsequent device activity confirmed that only standard Windows session initialization processes (`smss.exe`, `csrss.exe`, `winlogon.exe`) executed following the login, indicating the attacker did not deploy post-exploitation payloads, move laterally, or establish persistence.
+
 
 <img width="946" height="366" alt="image" src="https://github.com/user-attachments/assets/60cfc3ab-ada9-4ad8-ae92-614f0016848f" />
 
@@ -49,10 +52,10 @@ Investigation of subsequent device activity confirmed that only standard Windows
 
 ### **Who?**
 * **Threat Actor:** External IP `94.26.88.52` (primary attacker), alongside secondary probing IP `92.118.57.209`.
-* **Compromised Accounts:** `mts\administrator` (Domain Admin) and `mts\guest` (built-in Guest account).
+* **Compromised Accounts:** `mts\administrator` (Domain Admin).
 
 ### **What?**
-* A remote threat actor executed a network brute-force attack (**MITRE ATT&CK `T1110`**) against `mts-dc.mts.local`, resulting in unauthorized successful network logons for `mts\guest` and `mts\administrator`. No post-exploitation commands or backdoors were deployed afterward.
+* A remote threat actor executed a network brute-force attack (**MITRE ATT&CK `T1110`**) against `mts-dc.mts.local`, resulting in unauthorized successful network logons for `mts\administrator`. No post-exploitation commands or backdoors were deployed afterward.
 
 ### **When?**
 * **Initial Probing:** December 13, 2026, at `03:17:54 UTC`
@@ -64,11 +67,10 @@ Investigation of subsequent device activity confirmed that only standard Windows
 
 ### **Why?**
 * Administrative and file-sharing ports (**TCP `3389` / RDP** and **TCP `445` / SMB**) on the Domain Controller were exposed directly to the public internet without perimeter firewall restrictions.
-* The default **`mts\guest`** account was left enabled.
 * The **`mts\administrator`** account lacked strong credential and account lockout protections against brute-force guessing.
 
 ### **How?**
-* After automated scanners discovered open ports (`80`, `445`, and `3389`) on `mts-dc`, external IP `94.26.88.52` performed rapid network password-guessing attempts against SMB/network authentication (`T1110`) until it successfully authenticated as `mts\guest` and `mts\administrator`.
+* After automated scanners discovered open ports (`80`, `445`, and `3389`) on `mts-dc`, external IP `94.26.88.52` performed rapid network password-guessing attempts against SMB/network authentication (`T1110`) until it successfully authenticated as `mts\administrator`.
 
 ---
 
@@ -78,7 +80,6 @@ Investigation of subsequent device activity confirmed that only standard Windows
 | :--- | :--- | :--- | :--- |
 | `03:17:54` | Inbound RDP (`TCP 3389`) connection initiated | `92.118.57.209` | `mts-dc` (`192.168.10.8`) |
 | `03:20:11` | Inbound internet scan detected on `TCP 80` | `18.97.19.225` | `mts-dc` (`192.168.10.8`) |
-| `03:20:50.373` | Successful network logon (`LogonType: Network`) | `94.26.88.52` | `mts\guest` |
 | `03:20:50.385` | Successful network logon (`LogonType: Network`) | `94.26.88.52` | `mts\administrator` |
 | `03:20:51.811` | Successful network logon (`LogonType: Network`) | `94.26.88.52` | `mts\administrator` |
 | `03:20:52.187` | Defender XDR triggers `Possible logon breach` alert | `94.26.88.52` | `mts-dc.mts.local` |
@@ -101,7 +102,7 @@ union DeviceNetworkEvents, DeviceLogonEvents
 <img width="914" height="314" alt="image" src="https://github.com/user-attachments/assets/d265b6fa-b314-4a6f-b8a5-2381d497abbf" />
 
 
-### 2. Verify Post-Exploitation Process Executiony
+### 2. Verify Post-Exploitation Process Execution
 ```kusto
 DeviceProcessEvents
 | where Timestamp between (datetime(2026-12-13 03:20:00) .. datetime(2026-12-13 05:00:00))
@@ -126,11 +127,19 @@ DeviceNetworkEvents
 <img width="958" height="229" alt="Screenshot 2026-12-17 001230" src="https://github.com/user-attachments/assets/50bc964f-392b-4ee4-8a4f-8195886a3496" />
 
 ---
+## ⚠️ Evidence Gaps & Telemetry Limitations
+
+* **Unattributed `mts\guest` Logon (`Blank RemoteIP`):** A `LogonSuccess` (`LogonType: Network`) event for the built-in `mts\guest` account was recorded at `03:20:50.373 UTC`—12ms prior to the `mts\administrator` breach. However, `DeviceLogonEvents` did not populate the `RemoteIP` field, preventing direct attribution to external threat actor `94.26.88.52` and indicating an internal/local session check or lab simulation artifact.
+* **Unpopulated Destination Port on Logon Events:** `DeviceLogonEvents` recorded `LocalPort` as empty (`0` for `RemotePort`) on the `94.26.88.52` authentication rows. While `DeviceNetworkEvents` confirmed public exposure of TCP `3389` (RDP) and TCP `445` (SMB) via inbound connections from external scanning IPs, the exact destination port used during the `94.26.88.52` authentication handshake could not be directly verified from logon telemetry alone.
+
+<img width="2993" height="685" alt="image" src="https://github.com/user-attachments/assets/7cfe5c11-7371-4802-804a-1dc8105541dd" />
+
+---
 ## 🛠️ Recommendations
 
 * **Block Malicious IP:** Add `94.26.88.52` to Microsoft Defender custom IP block indicators (*Settings > Endpoints > Rules > Indicators*).
 * **Reset Compromised Credentials:** Immediately execute a password reset for `mts\administrator` and revoke all active sign-in sessions.
-* **Enforce Strong Password Policy:** Implement complex password requirements across all domain and privileged accounts.
+* **Enforce Strong Password Policy:** Implement complex password requirements across all domainS and privileged accounts.
 * **Configure Account Lockout Policies:** Enforce account lockout thresholds to mitigate automated brute-force login attempts.
 * **Restrict Perimeter Firewall Ports:** Block all inbound internet access to **TCP `3389` (RDP)** and **TCP `445` (SMB)** on `mts-dc` at the perimeter firewall/NSG, enforcing VPN or a secure jump host/Bastion for administrative access.
 ---
