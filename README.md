@@ -7,8 +7,8 @@ Welcome to my hands-on cybersecurity lab and detection engineering portfolio. He
 | # | Project | Focus Areas & Tools |
 | :--- | :--- | :--- |
 | **01** | **[Active Directory & Splunk SOC Lab](./01-AD-Splunk-SOC-Lab)** | Windows Server AD DS, Sysmon, Splunk Enterprise, Atomic Red Team, Kali Linux |
-| **02** | **[Splunk Log Analysis & Threat Hunting](./02-Splunk-Threat-Hunting-Challenges)** | Web traffic forensics, HTTP anomaly detection, SPL statistical queries |
-| **03** | **[Blue Team CTF Writeups](./02-CTF-Writeups/The-Planets-Prestige)** | Incident response, Windows event log triage, endpoint forensics |
+| **02** | **[Blue Team CTF Writeups](./02-CTF-Writeups/The-Planets-Prestige)** | Incident response, Windows event log triage, endpoint forensics |
+| **03** | **[Investigations](./03-Investigations)** | Web traffic forensics, HTTP anomaly detection, SPL statistical queries |
 
 ## Core Skills Demonstrated
 * **SIEM & Log Management:** Splunk Enterprise, Universal Forwarder, SPL (Search Processing Language), Custom Dashboards, KQL (Kusto Query Language), Microsoft Defender XDR
