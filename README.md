@@ -1,6 +1,6 @@
 # SOC & Threat Detection Portfolio
 
-Welcome to my hands-on cybersecurity lab and detection engineering portfolio. Here I document end-to-end Active Directory attack simulations, SIEM log ingestion, and custom Splunk threat-hunting queries mapped to the MITRE ATT&CK framework.
+A hands-on SOC, incident response, and detection engineering portfolio. Inside, you will find Active Directory attack simulations, custom detection rules and threat-hunting queries in Splunk (SPL), Microsoft Sentinel, and Defender XDR (KQL), Wireshark traffic analysis, and phishing investigations mapped to MITRE ATT&CK.
 
 ## Projects & Labs
 
