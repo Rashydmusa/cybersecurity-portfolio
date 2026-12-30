@@ -163,9 +163,9 @@ DeviceNetworkEvents
 ---
 ## 🛠️ Recommendations
 
-* **Block Malicious IP:** Add `94.26.88.52` to Microsoft Defender custom IP block indicators (*Settings > Endpoints > Rules > Indicators*).
-* **Reset Compromised Credentials:** Immediately execute a password reset for `mts\administrator` and revoke all active sign-in sessions.
+* **Block Malicious IP:** If applicable add `94.26.88.52` to Microsoft Defender custom IP block indicators (*Settings > Endpoints > Rules > Indicators*).
+* **Reset Compromised Credentials:** Immediately execute a password reset for `mts\administrator` and revoke all active sign-in sessions. However do keep in mind it may disrupt availability services.
 * **Enforce Strong Password Policy:** Implement complex password requirements across all domainS and privileged accounts.
 * **Configure Account Lockout Policies:** Enforce account lockout thresholds to mitigate automated brute-force login attempts.
-* **Restrict Perimeter Firewall Ports:** Block all inbound internet access to **TCP `3389` (RDP)** and **TCP `445` (SMB)** on `mts-dc` at the perimeter firewall/NSG, enforcing VPN or a secure jump host/Bastion for administrative access.
+* **Restrict Perimeter Firewall Ports:** Block all inbound internet access to **TCP `3389` (RDP)** on `mts-dc` at the perimeter firewall/NSG, enforcing VPN or a secure jump host/Bastion for administrative access.
 ---
